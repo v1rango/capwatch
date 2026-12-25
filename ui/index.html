@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>QuotaBar</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- Collapsed pill: visible for the 100x64 window -->
+  <button id="pill" class="pill" type="button" aria-label="باز کردن QuotaBar" title="QuotaBar — نمایش سهمیهٔ ایجنت‌ها">
+    <svg class="pill-logo" viewBox="0 0 26 24" width="26" height="24" fill="none" aria-hidden="true">
+      <rect x="1" y="3" width="24" height="4.4" rx="2.2" fill="#243044"/>
+      <rect x="1" y="3" width="19.7" height="4.4" rx="2.2" fill="#34d399"/>
+      <rect x="1" y="9.8" width="24" height="4.4" rx="2.2" fill="#243044"/>
+      <rect x="1" y="9.8" width="11.5" height="4.4" rx="2.2" fill="#fbbf24"/>
+      <rect x="1" y="16.6" width="24" height="4.4" rx="2.2" fill="#243044"/>
+      <rect x="1" y="16.6" width="5.5" height="4.4" rx="2.2" fill="#f87171"/>
+    </svg>
+    <svg class="pill-chev" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3.5 10L8 5.5 12.5 10"/>
+    </svg>
+  </button>
+
+  <!-- Expanded panel -->
+  <section id="panel" class="panel" aria-label="سهمیهٔ ایجنت‌ها">
+    <header class="head">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 26 24" width="20" height="18" fill="none" aria-hidden="true">
+          <rect x="1" y="3" width="24" height="4.4" rx="2.2" fill="#243044"/>
+          <rect x="1" y="3" width="19.7" height="4.4" rx="2.2" fill="#34d399"/>
+          <rect x="1" y="9.8" width="24" height="4.4" rx="2.2" fill="#243044"/>
+          <rect x="1" y="9.8" width="11.5" height="4.4" rx="2.2" fill="#fbbf24"/>
+          <rect x="1" y="16.6" width="24" height="4.4" rx="2.2" fill="#243044"/>
+          <rect x="1" y="16.6" width="5.5" height="4.4" rx="2.2" fill="#f87171"/>
+        </svg>
+        <span class="brand-name">QuotaBar</span>
+      </div>
+      <div class="head-meta" id="updated"></div>
+      <div class="head-actions">
+        <button id="refreshBtn" class="icon-btn" type="button" title="به‌روزرسانی" aria-label="به‌روزرسانی سهمیه‌ها">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M13.2 8a5.2 5.2 0 1 1-1.5-3.7"/>
+            <path d="M13.4 2.6v2.8h-2.8"/>
+          </svg>
+        </button>
+        <button id="collapseBtn" class="icon-btn" type="button" title="جمع کردن" aria-label="جمع کردن نوار">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3.5 6L8 10.5 12.5 6"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="list" class="list" role="list"></div>
+
+    <footer class="foot">
+      <span class="foot-dot" aria-hidden="true"></span>
+      فقط ایجنت‌های نصب‌شده روی این سیستم • داده محلی می‌ماند
+    </footer>
+  </section>
+</body>
+</html>
