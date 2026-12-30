@@ -1,6 +1,6 @@
 [package]
 name = "capwatch"
-version = "0.2.0"
+version = "0.2.1"
 description = "CapWatch — a tiny corner bar that shows your coding agents' 5-hour and weekly quotas"
 authors = ["CapWatch contributors"]
 license = "MIT"

@@ -7,7 +7,7 @@
 Local-only · Zero telemetry · Cross-platform · 6 languages
 
 <p>
-  <img alt="Version" src="https://img.shields.io/badge/version-0.2.0-0a0a0a?style=flat-square" />
+  <img alt="Version" src="https://img.shields.io/badge/version-0.2.1-0a0a0a?style=flat-square" />
   <img alt="Rust" src="https://img.shields.io/badge/Rust-1.77%2B-0a0a0a?style=flat-square" />
   <img alt="Tauri" src="https://img.shields.io/badge/Tauri-2.x-0a0a0a?style=flat-square" />
   <img alt="Platforms" src="https://img.shields.io/badge/Linux%20%7C%20macOS%20%7C%20Windows-supported-0a0a0a?style=flat-square" />
