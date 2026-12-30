@@ -379,7 +379,7 @@ mod tests {
 
     #[test]
     fn parses_rollout_snapshot_and_skips_other_buckets() {
-        let dir = std::env::temp_dir().join(format!("quotabar-codex-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("capwatch-codex-test-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         let file = dir.join("rollout-test.jsonl");
         let lines = [

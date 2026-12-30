@@ -1,53 +1,61 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <title>QuotaBar</title>
+  <meta name="color-scheme" content="dark light">
+  <title>CapWatch</title>
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
 </head>
 <body>
-  <!-- Collapsed pill: visible for the 100x64 window -->
-  <button id="pill" class="pill" type="button" aria-label="باز کردن QuotaBar" title="QuotaBar — نمایش سهمیهٔ ایجنت‌ها">
-    <svg class="pill-logo" viewBox="0 0 26 24" width="26" height="24" fill="none" aria-hidden="true">
-      <rect x="1" y="3" width="24" height="4.4" rx="2.2" fill="#243044"/>
-      <rect x="1" y="3" width="19.7" height="4.4" rx="2.2" fill="#34d399"/>
-      <rect x="1" y="9.8" width="24" height="4.4" rx="2.2" fill="#243044"/>
-      <rect x="1" y="9.8" width="11.5" height="4.4" rx="2.2" fill="#fbbf24"/>
-      <rect x="1" y="16.6" width="24" height="4.4" rx="2.2" fill="#243044"/>
-      <rect x="1" y="16.6" width="5.5" height="4.4" rx="2.2" fill="#f87171"/>
+  <!-- Collapsed pill: visible in the 100x64 window -->
+  <button id="pill" class="pill" type="button" aria-label="باز کردن CapWatch" title="CapWatch">
+    <svg class="pill-logo" viewBox="0 0 24 20" width="22" height="18" fill="none" aria-hidden="true">
+      <rect class="lg-track" x="0" y="2" width="24" height="3.2" rx="1.6"/>
+      <rect class="lg-fill" x="0" y="2" width="19" height="3.2" rx="1.6"/>
+      <rect class="lg-track" x="0" y="8.4" width="24" height="3.2" rx="1.6"/>
+      <rect class="lg-fill" x="0" y="8.4" width="12" height="3.2" rx="1.6"/>
+      <rect class="lg-track" x="0" y="14.8" width="24" height="3.2" rx="1.6"/>
+      <rect class="lg-fill" x="0" y="14.8" width="6" height="3.2" rx="1.6"/>
     </svg>
-    <svg class="pill-chev" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <span id="pillLamp" class="pill-lamp" aria-hidden="true"></span>
+    <svg class="pill-chev" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M3.5 10L8 5.5 12.5 10"/>
     </svg>
   </button>
 
   <!-- Expanded panel -->
-  <section id="panel" class="panel" aria-label="سهمیهٔ ایجنت‌ها">
+  <section id="panel" class="panel" aria-label="CapWatch">
     <header class="head">
       <div class="brand">
-        <svg class="brand-mark" viewBox="0 0 26 24" width="20" height="18" fill="none" aria-hidden="true">
-          <rect x="1" y="3" width="24" height="4.4" rx="2.2" fill="#243044"/>
-          <rect x="1" y="3" width="19.7" height="4.4" rx="2.2" fill="#34d399"/>
-          <rect x="1" y="9.8" width="24" height="4.4" rx="2.2" fill="#243044"/>
-          <rect x="1" y="9.8" width="11.5" height="4.4" rx="2.2" fill="#fbbf24"/>
-          <rect x="1" y="16.6" width="24" height="4.4" rx="2.2" fill="#243044"/>
-          <rect x="1" y="16.6" width="5.5" height="4.4" rx="2.2" fill="#f87171"/>
+        <svg class="brand-mark" viewBox="0 0 24 20" width="18" height="15" fill="none" aria-hidden="true">
+          <rect class="lg-track" x="0" y="2" width="24" height="3.2" rx="1.6"/>
+          <rect class="lg-fill" x="0" y="2" width="19" height="3.2" rx="1.6"/>
+          <rect class="lg-track" x="0" y="8.4" width="24" height="3.2" rx="1.6"/>
+          <rect class="lg-fill" x="0" y="8.4" width="12" height="3.2" rx="1.6"/>
+          <rect class="lg-track" x="0" y="14.8" width="24" height="3.2" rx="1.6"/>
+          <rect class="lg-fill" x="0" y="14.8" width="6" height="3.2" rx="1.6"/>
         </svg>
-        <span class="brand-name">QuotaBar</span>
+        <span class="brand-name">CapWatch</span>
       </div>
       <div class="head-meta" id="updated"></div>
       <div class="head-actions">
-        <button id="refreshBtn" class="icon-btn" type="button" title="به‌روزرسانی" aria-label="به‌روزرسانی سهمیه‌ها">
-          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button id="refreshBtn" class="icon-btn" type="button" title="Refresh" aria-label="Refresh">
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M13.2 8a5.2 5.2 0 1 1-1.5-3.7"/>
             <path d="M13.4 2.6v2.8h-2.8"/>
           </svg>
         </button>
-        <button id="collapseBtn" class="icon-btn" type="button" title="جمع کردن" aria-label="جمع کردن نوار">
-          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button id="langBtn" class="icon-btn lang-btn" type="button" title="Language" aria-label="Language">FA</button>
+        <button id="gearBtn" class="icon-btn" type="button" title="Settings" aria-label="Settings" aria-pressed="false">
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6.7 1.9h2.6l.3 1.4.8.4 1.2-.8 1.8 1.8-.8 1.2.4.8 1.4.3v2.6l-1.4.3-.4.8.8 1.2-1.8 1.8-1.2-.8-.8.4-.3 1.4H6.7l-.3-1.4-.8-.4-1.2.8-1.8-1.8.8-1.2-.4-.8-1.4-.3V7l1.4-.3.4-.8-.8-1.2 1.8-1.8 1.2.8.8-.4.3-1.4Z"/>
+            <circle cx="8" cy="8.3" r="1.8"/>
+          </svg>
+        </button>
+        <button id="collapseBtn" class="icon-btn" type="button" title="Collapse" aria-label="Collapse">
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3.5 6L8 10.5 12.5 6"/>
           </svg>
         </button>
@@ -58,7 +66,7 @@
 
     <footer class="foot">
       <span class="foot-dot" aria-hidden="true"></span>
-      فقط ایجنت‌های نصب‌شده روی این سیستم • داده محلی می‌ماند
+      <span id="footText">Local only • Installed agents</span>
     </footer>
   </section>
 </body>

@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "QuotaBar",
-  "version": "0.1.0",
-  "identifier": "ir.quotabar.desktop",
+  "productName": "CapWatch",
+  "version": "0.2.0",
+  "identifier": "ir.capwatch.desktop",
   "build": {
     "frontendDist": "ui"
   },
@@ -11,7 +11,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "QuotaBar",
+        "title": "CapWatch",
         "url": "index.html",
         "width": 100,
         "height": 64,
@@ -24,7 +24,8 @@
         "shadow": false,
         "visible": false,
         "focus": false,
-        "focusable": false
+        "focusable": false,
+        "acceptFirstMouse": true
       }
     ],
     "security": {
@@ -36,7 +37,7 @@
     "targets": "all",
     "category": "Productivity",
     "shortDescription": "Coding agent quota bar",
-    "longDescription": "A tiny pill in the corner of the desktop that expands to show the 5-hour and weekly quotas of the coding agents installed on this machine. Local-only, no telemetry.",
+    "longDescription": "CapWatch is a minimal black-and-white corner bar that expands to show the 5-hour and weekly quotas of the coding agents installed on this machine. Local-only, no telemetry, dark/light themes, 6 languages (FA, EN, RU, TR, JA, ZH).",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

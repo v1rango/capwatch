@@ -289,7 +289,7 @@ pub fn http_get_json(url: &str, headers: &[(&str, &str)]) -> HttpResult {
     let agent = ureq::AgentBuilder::new()
         .timeout_connect(Duration::from_secs(8))
         .timeout(Duration::from_secs(20))
-        .user_agent(concat!("QuotaBar/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("CapWatch/", env!("CARGO_PKG_VERSION")))
         .build();
     let mut req = agent.get(url).set("Accept", "application/json");
     for (k, v) in headers {

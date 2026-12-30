@@ -1,10 +1,10 @@
 [package]
-name = "quotabar"
-version = "0.1.0"
-description = "QuotaBar — a tiny corner bar that shows your coding agents' 5-hour and weekly quotas"
-authors = ["QuotaBar contributors"]
+name = "capwatch"
+version = "0.2.0"
+description = "CapWatch — a tiny corner bar that shows your coding agents' 5-hour and weekly quotas"
+authors = ["CapWatch contributors"]
 license = "MIT"
-repository = "https://github.com/v1rango/quotabar"
+repository = "https://github.com/v1rango/capwatch"
 edition = "2021"
 rust-version = "1.77"
 
