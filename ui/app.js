@@ -694,10 +694,11 @@
         head.append(el('span', 'win-label', localizedWindowLabel(w)));
 
         if (typeof w.used === 'number' && Number.isFinite(w.used)) {
-          const usedPct = Math.round(Math.max(0, Math.min(1, w.used)) * 100);
-          const remFrac = Math.max(0, Math.min(1, 1 - w.used));
-          const remPct = Math.round(remFrac * 100);
-          const val = el('span', 'win-val', `${num(remPct)}%`);
+          const clampedUsed = Math.max(0, Math.min(1, w.used));
+          const usedPct = Math.round(clampedUsed * 100);
+          const remFrac = 1 - clampedUsed;
+          const remPct = 100 - usedPct;
+          const val = el('span', 'win-val', `${num(remPct)}${state.settings.lang === 'fa' ? '٪' : '%'}`);
           val.title = t('usedTitle', usedPct);
           val.append(el('span', 'win-val-word', t('remaining')));
           head.append(val);
@@ -896,6 +897,7 @@
     document.body.classList.add('opening');
     render();
     await nextFrames(2);
+    if (!state.expanded) return;
     const h = measurePanelHeight();
     try {
       await invoke('set_expanded', { expanded: true, panelHeight: h });
@@ -945,6 +947,7 @@
       document.body.classList.add('expanded');
       render();
       await nextFrames(2);
+      if (!state.expanded) return;
       try {
         await invoke('set_expanded', { expanded: true, panelHeight: measurePanelHeight() });
       } catch (_) {

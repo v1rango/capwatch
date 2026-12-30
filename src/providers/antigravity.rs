@@ -93,7 +93,7 @@ pub fn probe() -> Option<ProviderSnapshot> {
         let (status, note) = if auth_hint {
             (
                 "needs_auth",
-                "برای Antigravity وارد حساب Google نشدهاید؛ یک‌بار «agy» را اجرا و وارد شوید.".to_string(),
+                "برای Antigravity وارد حساب Google نشده‌اید؛ یک‌بار «agy» را اجرا و وارد شوید.".to_string(),
             )
         } else {
             (

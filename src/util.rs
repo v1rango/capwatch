@@ -51,6 +51,23 @@ fn extra_bin_dirs() -> Vec<PathBuf> {
     out
 }
 
+fn is_executable_file(path: &Path) -> bool {
+    if !path.is_file() {
+        return false;
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::metadata(path)
+            .map(|m| m.permissions().mode() & 0o111 != 0)
+            .unwrap_or(false)
+    }
+    #[cfg(not(unix))]
+    {
+        true
+    }
+}
+
 /// Find an executable by name in PATH and the usual per-user install folders.
 pub fn find_binary(names: &[&str]) -> Option<PathBuf> {
     let mut dirs: Vec<PathBuf> = Vec::new();
@@ -76,12 +93,12 @@ pub fn find_binary(names: &[&str]) -> Option<PathBuf> {
         }
         for name in names {
             let direct = dir.join(name);
-            if direct.is_file() {
+            if is_executable_file(&direct) {
                 return Some(direct);
             }
             for ext in &exts {
                 let candidate = dir.join(format!("{name}.{ext}"));
-                if candidate.is_file() {
+                if is_executable_file(&candidate) {
                     return Some(candidate);
                 }
             }
@@ -126,7 +143,7 @@ pub fn parse_ts_value(v: &Value) -> Option<i64> {
         return None;
     }
     if let Some(f) = v.as_f64() {
-        if !f.is_finite() {
+        if !f.is_finite() || f <= 0.0 || f > 1e15 {
             return None;
         }
         return normalise_epoch(f as i64);
@@ -134,7 +151,7 @@ pub fn parse_ts_value(v: &Value) -> Option<i64> {
     None
 }
 
-/// Seconds stay seconds; millisecond epochs are scaled down. Anything tiny is likely not an epoch.
+/// Seconds stay seconds; millisecond epochs are scaled down. Reject out-of-range epochs.
 fn normalise_epoch(n: i64) -> Option<i64> {
     if n <= 0 {
         return None;
@@ -144,12 +161,12 @@ fn normalise_epoch(n: i64) -> Option<i64> {
     } else {
         n
     };
-    (secs > 86_400).then_some(secs)
+    (secs > 86_400 && secs <= 4_102_444_800).then_some(secs)
 }
 
 /// Latin digits → Persian digits (for labels built in Rust).
 pub fn fa_num(n: i64) -> String {
-    let s = n.abs().to_string();
+    let s = n.unsigned_abs().to_string();
     let mut out = String::new();
     if n < 0 {
         out.push('-');
@@ -284,8 +301,11 @@ pub enum HttpResult {
     Network(#[allow(dead_code)] String),
 }
 
-/// GET a JSON document with a bounded timeout. Headers are never echoed into errors.
+const MAX_JSON_BYTES: u64 = 4 * 1024 * 1024;
+
+/// GET a JSON document with a bounded timeout and response size. Headers are never echoed into errors.
 pub fn http_get_json(url: &str, headers: &[(&str, &str)]) -> HttpResult {
+    use std::io::Read;
     let agent = ureq::AgentBuilder::new()
         .timeout_connect(Duration::from_secs(8))
         .timeout(Duration::from_secs(20))
@@ -296,12 +316,21 @@ pub fn http_get_json(url: &str, headers: &[(&str, &str)]) -> HttpResult {
         req = req.set(k, v);
     }
     match req.call() {
-        Ok(resp) => match resp.into_json::<Value>() {
-            Ok(v) => HttpResult::Ok(v),
-            Err(_) => HttpResult::Http(0),
-        },
+        Ok(resp) => {
+            let mut body = Vec::new();
+            let limited = resp.into_reader().take(MAX_JSON_BYTES + 1);
+            if limited.take(MAX_JSON_BYTES + 1).read_to_end(&mut body).is_err()
+                || body.len() as u64 > MAX_JSON_BYTES
+            {
+                return HttpResult::Http(0);
+            }
+            match serde_json::from_slice::<Value>(&body) {
+                Ok(v) => HttpResult::Ok(v),
+                Err(_) => HttpResult::Http(0),
+            }
+        }
         Err(ureq::Error::Status(code, resp)) => match code {
-            401 | 403 => HttpResult::Unauthorized,
+            401 => HttpResult::Unauthorized,
             429 => {
                 let retry = resp
                     .header("retry-after")

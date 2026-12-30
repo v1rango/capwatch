@@ -179,13 +179,14 @@ fn label_for(window_secs: Option<i64>, fallback_id: &str) -> String {
     match window_secs {
         Some(s) if s > 0 => {
             let mins = s as f64 / 60.0;
-            if mins < 60.0 {
-                format!("{} دقیقه", util::fa_num((mins / 10.0).round() as i64 * 10))
-            } else if mins < 60.0 * 24.0 {
-                let h = (mins / 60.0).round() as i64;
+            if mins < 55.0 {
+                let rounded = ((mins / 10.0).round() as i64 * 10).max(1);
+                format!("{} دقیقه", util::fa_num(rounded))
+            } else if mins < 60.0 * 23.5 {
+                let h = (mins / 60.0).round().max(1.0) as i64;
                 format!("{} ساعته", util::fa_num(h))
             } else {
-                let days = (mins / (60.0 * 24.0)).round() as i64;
+                let days = (mins / (60.0 * 24.0)).round().max(1.0) as i64;
                 match days {
                     7 => "هفتگی".to_string(),
                     30 => "ماهانه".to_string(),
@@ -207,8 +208,8 @@ fn reset_of(w: &Value, now: i64, epoch_key: &str, delay_key: &str) -> Option<i64
     w.get(epoch_key).and_then(util::parse_ts_value).or_else(|| {
         w.get(delay_key)
             .and_then(|x| x.as_f64())
-            .filter(|f| f.is_finite() && *f >= 0.0)
-            .map(|f| now + f.round() as i64)
+            .filter(|f| f.is_finite() && *f >= 0.0 && *f <= 366.0 * 86_400.0)
+            .and_then(|f| now.checked_add(f.round() as i64))
     })
 }
 

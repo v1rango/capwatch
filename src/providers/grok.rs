@@ -50,9 +50,12 @@ fn pick_session(root: &Value, now: i64) -> Option<GrokSession> {
     let map = root.as_object()?;
     let mut fallback: Option<GrokSession> = None;
     for (key, entry) in map {
-        let issuer_ok = key.split("::").next() == Some(TRUSTED_ISSUER)
-            || entry.get("oidc_issuer").and_then(|x| x.as_str()) == Some(TRUSTED_ISSUER);
-        if !issuer_ok {
+        let key_issuer_ok = key.split("::").next() == Some(TRUSTED_ISSUER);
+        let oidc_ok = match entry.get("oidc_issuer").and_then(|x| x.as_str()) {
+            Some(v) => v == TRUSTED_ISSUER,
+            None => true,
+        };
+        if !key_issuer_ok || !oidc_ok {
             continue;
         }
         let Some(token) = util::non_empty_str(entry.get("key")) else {

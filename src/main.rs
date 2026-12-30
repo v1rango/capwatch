@@ -86,7 +86,11 @@ fn save_settings_to(path: &std::path::Path, settings: &Settings) -> std::io::Res
     }
     let json = serde_json::to_string_pretty(settings)
         .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e))?;
-    let tmp = path.with_extension("json.tmp");
+    let nonce = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    let tmp = path.with_extension(format!("json.{}.{}.tmp", std::process::id(), nonce));
     std::fs::write(&tmp, json)?;
     if std::fs::rename(&tmp, path).is_err() {
         let _ = std::fs::remove_file(path);
@@ -137,31 +141,45 @@ fn place(win: &WebviewWindow, content_w: f64, content_h: f64) {
     let mp = work.position;
     // Anchor margin (visual gap 12 px = anchor margin 4 px + transparent padding 8 px).
     let anchor = ((EDGE_GAP - PAD).max(0.0) * scale).round() as i32;
-    let x = mp.x + ms.width as i32 - w as i32 - anchor;
-    let y = mp.y + ms.height as i32 - h as i32 - anchor;
+    let max_x = mp.x + ms.width as i32 - w as i32 - anchor;
+    let max_y = mp.y + ms.height as i32 - h as i32 - anchor;
+    let x = max_x.max(mp.x);
+    let y = max_y.max(mp.y);
 
-    // Move only once the resize has actually landed. On X11 the resize and the move are
-    // separate WM requests; moving a still-large window to the corner makes the WM clamp the
-    // position to the OLD size, leaving the collapsed pill stranded mid-screen.
+    // Move only once the resize has actually landed, dispatching window calls on the main thread
+    // (safe on macOS AppKit, Linux GTK, and Windows).
     let win = win.clone();
     std::thread::spawn(move || {
         let deadline = Instant::now() + Duration::from_millis(1500);
         loop {
             if handle.state::<AppState>().place_gen.load(Ordering::SeqCst) != gen {
-                return; // superseded by a newer placement
+                return;
             }
-            let now = win.outer_size().unwrap_or(PhysicalSize::new(0, 0));
+            let w_chk = win.clone();
+            let (tx, rx) = std::sync::mpsc::channel();
+            let _ = handle.run_on_main_thread(move || {
+                let _ = tx.send(w_chk.outer_size().unwrap_or(PhysicalSize::new(0, 0)));
+            });
+            let now = rx.recv_timeout(Duration::from_millis(120)).unwrap_or(PhysicalSize::new(0, 0));
             let fitted = now.width == w && now.height == h;
             if fitted || Instant::now() >= deadline {
-                // The WM may still clamp the first move to the frame it had while the window
-                // was growing off-screen; check where we landed and retry briefly if it drifted.
                 for attempt in 0..5 {
                     if handle.state::<AppState>().place_gen.load(Ordering::SeqCst) != gen {
                         return;
                     }
-                    let _ = win.set_position(PhysicalPosition::new(x, y));
+                    let w_move = win.clone();
+                    let _ = handle.run_on_main_thread(move || {
+                        let _ = w_move.set_position(PhysicalPosition::new(x, y));
+                    });
                     std::thread::sleep(Duration::from_millis(40));
-                    let landed = win.outer_position().unwrap_or(PhysicalPosition::new(i32::MIN, i32::MIN));
+                    let w_pos = win.clone();
+                    let (ptx, prx) = std::sync::mpsc::channel();
+                    let _ = handle.run_on_main_thread(move || {
+                        let _ = ptx.send(w_pos.outer_position().unwrap_or(PhysicalPosition::new(i32::MIN, i32::MIN)));
+                    });
+                    let landed = prx
+                        .recv_timeout(Duration::from_millis(120))
+                        .unwrap_or(PhysicalPosition::new(i32::MIN, i32::MIN));
                     if (landed.x - x).abs() <= 2 && (landed.y - y).abs() <= 2 {
                         dbg(format!(
                             "  moved to ({x},{y}) after size {}x{} (fitted={fitted}, try={})",
@@ -198,6 +216,14 @@ fn apply_expanded(app: &AppHandle, expanded: bool, panel_height: Option<f64>, no
     }
 }
 
+struct RefreshingGuard<'a>(&'a AppHandle);
+impl Drop for RefreshingGuard<'_> {
+    fn drop(&mut self) {
+        let state = self.0.state::<AppState>();
+        *state.refreshing.lock().unwrap_or_else(|e| e.into_inner()) = false;
+    }
+}
+
 /// Probe all installed agents once. Emits `snapshot` to the UI when done.
 fn refresh_now(app: &AppHandle) {
     let state = app.state::<AppState>();
@@ -208,6 +234,7 @@ fn refresh_now(app: &AppHandle) {
         }
         *busy = true;
     }
+    let _guard = RefreshingGuard(app);
 
     dbg("refresh start");
     let snapshots = providers::probe_all();
@@ -224,7 +251,6 @@ fn refresh_now(app: &AppHandle) {
         .snapshot
         .lock()
         .unwrap_or_else(|e| e.into_inner()) = snapshots.clone();
-    *state.refreshing.lock().unwrap_or_else(|e| e.into_inner()) = false;
     let emit_res = app.emit("snapshot", snapshots);
     dbg(format!("snapshot emitted: {emit_res:?}"));
 }
@@ -331,6 +357,7 @@ fn setup_tray(app: &AppHandle, lang: &str) -> tauri::Result<()> {
         .icon(icon)
         .tooltip("CapWatch")
         .menu(&menu)
+        .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id().as_ref() {
             "toggle" => {
                 let expanded = !get_expanded(app.state::<AppState>());
@@ -374,7 +401,7 @@ fn main() {
     // run as an X11 client under XWayland (same approach as Codenotch's Linux port).
     #[cfg(target_os = "linux")]
     {
-        if std::env::var_os("DISPLAY").is_some() {
+        if std::env::var_os("GDK_BACKEND").is_none() && std::env::var_os("DISPLAY").is_some() {
             std::env::set_var("GDK_BACKEND", "x11");
         }
     }

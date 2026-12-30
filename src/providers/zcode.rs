@@ -210,13 +210,13 @@ fn windows_from(v: &Value) -> Vec<QuotaWindow> {
                 (Some(3), Some(n)) => (
                     format!("window-3x{n}"),
                     format!("{} ساعته", util::fa_num(n)),
-                    Some(n.max(0) * 3600),
+                    n.max(0).checked_mul(3600),
                     3,
                 ),
                 (Some(6), Some(n)) => (
                     format!("window-6x{n}"),
                     format!("{} هفته", util::fa_num(n)),
-                    Some(n.max(0) * 7 * 86_400),
+                    n.max(0).checked_mul(7 * 86_400),
                     3,
                 ),
                 (u, n) => (

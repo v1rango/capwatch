@@ -43,7 +43,7 @@ fn lookup(s: &str) -> Option<&'static str> {
         }
         "agy در زمان مقرر پاسخ نداد." => "agy did not answer in time.",
         // Exact literal from `antigravity.rs` (note the half-space inside «یک‌بار»).
-        "برای Antigravity وارد حساب Google نشده\u{627}ید؛ یک\u{200c}بار «agy» را اجرا و وارد شوید." => {
+        "برای Antigravity وارد حساب Google نشده\u{200c}اید؛ یک\u{200c}بار «agy» را اجرا و وارد شوید." => {
             "You are not signed in to Antigravity with a Google account; run “agy” once and sign in."
         }
         "نامشخص" => "unknown",
